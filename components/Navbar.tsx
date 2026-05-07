@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 
 export default function Navbar() {
   const { data: session, isPending } = useSession();
-
   return (
     <nav className="border-b px-6 py-4 flex items-center justify-between">
       <Link href="/" className="text-xl font-bold">

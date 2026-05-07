@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Loader2 } from "lucide-react";
-import { toast} from "sonner";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -46,6 +46,9 @@ export default function LoginPage() {
       await signIn.social({ provider: "google" });
     } catch (err) {
       toast.error("Google login failed. Please try again.");
+      setGoogleLoading(false);
+    }
+    finally {
       setGoogleLoading(false);
     }
   };

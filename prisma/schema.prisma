@@ -17,23 +17,27 @@ model User {
   name          String?
   email         String    @unique
   emailVerified Boolean   @default(false)
-  image         String?
+  image         String?   @db.Text // RECOMMENDED: Profile URLs can be long
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+
+  @@map("user")
 }
 
 model Session {
   id        String   @id @default(cuid())
   userId    String
-  token     String   @unique
+  token     String   @unique @db.VarChar(512) // FIXED: Better Auth tokens can exceed 191 chars
   expiresAt DateTime
   ipAddress String?
-  userAgent String?
+  userAgent String?  @db.Text // FIXED: User agents are often very long
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
 }
 
 model Account {
@@ -41,23 +45,27 @@ model Account {
   userId                String
   accountId             String
   providerId            String
-  accessToken           String?
-  refreshToken          String?
+  accessToken           String?   @db.Text // FIXED: Long OAuth tokens
+  refreshToken          String?   @db.Text // FIXED: Long OAuth tokens
   accessTokenExpiresAt  DateTime?
   refreshTokenExpiresAt DateTime?
-  scope                 String?
-  idToken               String?
-  password              String?
+  scope                 String?   @db.Text // FIXED: Scopes can be long strings
+  idToken               String?   @db.Text // FIXED: JWTs are very long
+  password              String?   @db.Text // RECOMMENDED: Future-proof hashes
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
   user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
 }
 
 model Verification {
-  id         String   @id @default(cuid())
+  id         String    @id @default(cuid())
   identifier String
-  value      String
+  value      String    @db.Text // ALREADY FIXED: Good job
   expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt  DateTime? @default(now())
+  updatedAt  DateTime? @updatedAt
+
+  @@map("verification")
 }
